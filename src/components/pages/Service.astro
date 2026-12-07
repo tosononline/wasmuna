@@ -1,0 +1,65 @@
+---
+import { href, type Lang, type ServiceKey } from '../../config/site';
+import C from '../../content';
+import { UI } from '../../i18n/ui';
+import { pad2 } from '../../lib/text';
+import PageHero from '../PageHero.astro';
+import FaqList from '../FaqList.astro';
+import CtaBand from '../CtaBand.astro';
+import Arrow from '../Arrow.astro';
+
+interface Props { lang: Lang; k: ServiceKey }
+const { lang, k } = Astro.props;
+const s = C[lang].service[k];
+const t = UI[lang];
+const slug = (i: number) => `s${i + 1}`;
+---
+<PageHero
+  eyebrow={s.eyebrow}
+  title={s.title}
+  intro={s.intro}
+  crumbs={[{ label: t.home, href: href('home', lang) }, { label: t.services, href: href('services', lang) }, { label: s.nav }]}
+>
+  <div data-fade><a class="btn" href={href('contact', lang)} data-magnetic>{t.cta}<span class="arr"><Arrow size={12} /></span></a></div>
+</PageHero>
+
+<section class="section tight white">
+  <div class="wrap article">
+    <nav class="toc" data-toc aria-label={lang === 'ar' ? 'محتويات الصفحة' : 'On this page'}>
+      {s.sections.map((x, i) => <a href={`#${slug(i)}`}>{x.h}</a>)}
+      <a href="#faq">{t.faqTitle}</a>
+    </nav>
+    <div class="prose">
+      {s.sections.map((x, i) => (
+        <section id={slug(i)}>
+          <span class="eyebrow" data-fade>{pad2(i + 1)}</span>
+          <h2 data-split>{x.h}</h2>
+          {x.p.map((p) => <p data-fade>{p}</p>)}
+          {x.list && <ul class="checks">{x.list.map((li) => <li data-fade>{li}</li>)}</ul>}
+        </section>
+      ))}
+      <section id="faq">
+        <h2 data-split>{t.faqTitle}</h2>
+        <FaqList items={s.faq} />
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">{t.related}</span></div>
+    <div class="rows">
+      {s.related.map((r, i) => (
+        <a class="row" href={href(r, lang)} data-fade>
+          <span class="n">{pad2(i + 1)}</span>
+          <h3 data-skew>{C[lang].service[r].nav}</h3>
+          <p class="muted">{C[lang].home.services.items.find((x) => x.key === r)?.text}</p>
+          <span class="go"><Arrow size={18} /></span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<CtaBand lang={lang} />

@@ -1,0 +1,27 @@
+---
+import { href, type Lang } from '../../config/site';
+import C from '../../content';
+import { UI } from '../../i18n/ui';
+import PageHero from '../PageHero.astro';
+import FaqList from '../FaqList.astro';
+import CtaBand from '../CtaBand.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const f = C[lang].faq;
+const t = UI[lang];
+---
+<PageHero eyebrow={f.eyebrow} title={f.title} intro={f.intro} crumbs={[{ label: t.home, href: href('home', lang) }, { label: f.eyebrow }]} />
+
+<section class="section tight white">
+  <div class="wrap" style="display:grid;gap:clamp(56px,7vw,100px)">
+    {f.groups.map((g) => (
+      <div class="faq-wrap">
+        <h2 class="h3" style="font-size:clamp(1.5rem,2.6vw,2.2rem)" data-split>{g.title}</h2>
+        <FaqList items={g.items} />
+      </div>
+    ))}
+  </div>
+</section>
+
+<CtaBand lang={lang} />

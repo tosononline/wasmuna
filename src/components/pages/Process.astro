@@ -1,0 +1,45 @@
+---
+import { href, type Lang } from '../../config/site';
+import C from '../../content';
+import { UI } from '../../i18n/ui';
+import { pad2 } from '../../lib/text';
+import PageHero from '../PageHero.astro';
+import CtaBand from '../CtaBand.astro';
+import Arrow from '../Arrow.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const p = C[lang].process;
+const t = UI[lang];
+---
+<PageHero eyebrow={p.eyebrow} title={p.title} intro={p.intro} crumbs={[{ label: t.home, href: href('home', lang) }, { label: p.eyebrow }]} />
+
+<section class="section tight">
+  <div class="wrap">
+    <ol class="steps-full">
+      {p.steps.map((s, i) => (
+        <li class="step-full">
+          <span class="n" data-fade>{pad2(i + 1)}</span>
+          <div>
+            <h2 data-split>{s.title}</h2>
+            <p class="muted" data-fade>{s.text}</p>
+          </div>
+          <div class="who" data-fade>
+            <div><b>{p.youLabel}</b>{s.you}</div>
+            <div><b>{p.usLabel}</b>{s.us}</div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="section tight white">
+  <div class="wrap" style="display:grid;gap:20px;max-width:900px">
+    <h2 class="h2" data-split>{p.after.h}</h2>
+    {p.after.p.map((x) => <p class="lead" data-fade>{x}</p>)}
+    <div data-fade><a class="link-arrow" href={href('website-maintenance', lang)}>{C[lang].service['website-maintenance'].nav} <Arrow /></a></div>
+  </div>
+</section>
+
+<CtaBand lang={lang} />

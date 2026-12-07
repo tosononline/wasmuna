@@ -1,0 +1,117 @@
+---
+import '../styles/global.css';
+import { SITE, href, abs, LANGS, type Lang, type RouteKey } from '../config/site';
+import { UI } from '../i18n/ui';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  lang: Lang;
+  routeKey: RouteKey | '404';
+  title: string;
+  description: string;
+  jsonld?: object[];
+  ogImage?: string;
+  loader?: boolean;
+  noindex?: boolean;
+}
+const { lang, routeKey, title, description, jsonld = [], ogImage, loader = false, noindex = false } = Astro.props;
+const t = UI[lang];
+const dir = lang === 'ar' ? 'rtl' : 'ltr';
+const is404 = routeKey === '404';
+const canonical = is404 ? null : abs(href(routeKey as RouteKey, lang));
+const og = abs(ogImage ?? `/og/${lang}-${is404 ? 'home' : routeKey}.png`);
+const alternates = is404 ? [] : LANGS.map((l) => ({ l, url: abs(href(routeKey as RouteKey, l)) }));
+const arHref = is404 ? '/ar' : href(routeKey as RouteKey, 'ar');
+const graph = jsonld.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonld }) : null;
+---
+<!doctype html>
+<html lang={lang} dir={dir} id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.l} href={a.url} />)}
+    {!is404 && <link rel="alternate" hreflang="x-default" href={abs(href(routeKey as RouteKey, 'en'))} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f4f6f9" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.short[lang]} />
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_AR' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'ar' ? 'en_US' : 'ar_AR'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <script is:inline define:vars={{ lang, arHref, loader }}>
+      (function () {
+        var h = document.documentElement;
+        h.classList.add('js');
+        var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (rm) h.classList.add('no-motion');
+        try {
+          if (lang === 'en' && localStorage.getItem('wasmuna-lang') === 'ar') { location.replace(arHref); }
+        } catch (e) {}
+        // Safety net: never leave content hidden if scripts fail.
+        setTimeout(function () { if (!h.classList.contains('motion-ready')) h.classList.add('no-motion'); }, 3500);
+      })();
+    </script>
+    {SITE.gaId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`}></script>
+        <script is:inline define:vars={{ id: SITE.gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', id);
+        </script>
+      </>
+    )}
+    {graph && <script type="application/ld+json" set:html={graph} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    {loader && (
+      <>
+        <div class="loader" data-loader hidden aria-hidden="true">
+          <svg class="mark" viewBox="56 111 448 338" aria-hidden="true">
+            <path fill="#FAFBFD" fill-rule="evenodd" d="M195 305 135 115H60l95 330h80l40.45-140.5-38.29-133zM330 115h-15.82l8.27 26.21z" />
+            <path fill="#00C1D2" d="M230 115h75l60 190 60-190h75l-95 330h-80z" />
+          </svg>
+          <div class="count" data-loader-count>0</div>
+          <div class="bar" data-loader-bar></div>
+        </div>
+        <script is:inline>
+          (function () {
+            var h = document.documentElement, l = document.querySelector('[data-loader]');
+            var seen = false; try { seen = sessionStorage.getItem('wasmuna-loaded') === '1'; } catch (e) {}
+            if (l && !seen && !h.classList.contains('no-motion')) { l.hidden = false; h.classList.add('is-loading'); }
+          })();
+        </script>
+      </>
+    )}
+    <Header lang={lang} routeKey={routeKey} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

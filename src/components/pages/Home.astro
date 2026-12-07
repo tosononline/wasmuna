@@ -1,0 +1,282 @@
+---
+import { href, type Lang } from '../../config/site';
+import C from '../../content';
+import { UI } from '../../i18n/ui';
+import { fmt, pad2 } from '../../lib/text';
+import Arrow from '../Arrow.astro';
+import CtaBand from '../CtaBand.astro';
+import FaqList from '../FaqList.astro';
+import Warp from '../Warp.astro';
+import IncludedArt from '../IncludedArt.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = C[lang].home;
+const t = UI[lang];
+const m = c.demo.mock;
+---
+<!-- HERO -->
+<section class="hero" data-hero>
+  <div class="fallback" aria-hidden="true"></div>
+  <canvas class="gl" data-hero-gl aria-hidden="true" data-labels={JSON.stringify(c.hero.cards)}></canvas>
+  <div class="wrap">
+    <span class="eyebrow" data-fade>{c.hero.eyebrow}</span>
+    <h1 class="display" data-split data-now set:html={fmt(c.hero.title)} />
+    <p class="lead" data-fade>{c.hero.sub}</p>
+    <div class="actions" data-fade>
+      <a class="btn" href={href('contact', lang)} data-magnetic>{c.hero.primary}<span class="arr"><Arrow size={12} /></span></a>
+      <a class="btn ghost" href="#included">{c.hero.secondary}</a>
+    </div>
+    <p class="note" data-fade>{c.hero.note}</p>
+  </div>
+</section>
+
+<!-- STATEMENT -->
+<section class="section statement">
+  <div class="wrap">
+    <p data-words set:html={fmt(c.statement)} />
+  </div>
+</section>
+
+<!-- INCLUDED: horizontal gallery -->
+<section class="hs section tight" id="included" data-hscroll>
+  <div class="wrap hs-head">
+    <div class="sec-head" style="margin:0">
+      <span class="eyebrow">{c.included.eyebrow}</span>
+      <h2 class="h2" data-split set:html={fmt(c.included.title)} />
+    </div>
+    <div class="hs-progress" aria-hidden="true"><i data-hscroll-bar></i></div>
+  </div>
+  <div class="hs-track" data-hscroll-track>
+    {c.included.items.map((it, i) => (
+      <article class="hs-card">
+        <span class="n">{pad2(i + 1)} / {pad2(c.included.items.length)}</span>
+        <div class="art"><IncludedArt i={i} /></div>
+        <h3 class="h3">{it.title}</h3>
+        <p>{it.text}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<!-- DEMO: bilingual mirror -->
+<section class="section white" data-demo>
+  <div class="wrap">
+    <div class="sec-head split">
+      <div style="display:grid;gap:22px">
+        <span class="eyebrow">{c.demo.eyebrow}</span>
+        <h2 class="h2" data-split set:html={fmt(c.demo.title)} />
+      </div>
+      <p class="lead" data-fade>{c.demo.text}</p>
+    </div>
+    <div class="demo-controls" data-fade>
+      <div><span class="ctl-label" id="lbl-lang">{c.demo.langLabel}</span>
+        <div class="seg" role="group" aria-labelledby="lbl-lang" data-seg="lang">
+          <span class="thumb" aria-hidden="true"></span>
+          <button type="button" data-v="en" aria-pressed={lang === 'en' ? 'true' : 'false'} lang="en">English</button>
+          <button type="button" data-v="ar" aria-pressed={lang === 'ar' ? 'true' : 'false'} lang="ar">العربية</button>
+        </div>
+      </div>
+      <div><span class="ctl-label" id="lbl-dev">{c.demo.deviceLabel}</span>
+        <div class="seg" role="group" aria-labelledby="lbl-dev" data-seg="device">
+          <span class="thumb" aria-hidden="true"></span>
+          <button type="button" data-v="desktop" aria-pressed="true">{c.demo.devices[0]}</button>
+          <button type="button" data-v="tablet" aria-pressed="false">{c.demo.devices[1]}</button>
+          <button type="button" data-v="phone" aria-pressed="false">{c.demo.devices[2]}</button>
+        </div>
+      </div>
+    </div>
+    <div class="stage" data-fade>
+      <div class="browser" data-browser data-device="desktop" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span data-url>yourcompany.com{lang === 'ar' ? '/ar' : ''}</span></div>
+        {(['en', 'ar'] as const).map((L) => (
+          <div class="site" dir={L === 'ar' ? 'rtl' : 'ltr'} lang={L} data-site={L} hidden={L !== lang}>
+            <div class="s-nav" data-flip="nav">
+              <span class="s-brand" data-flip="brand"><b></b>{m[L].brand}</span>
+              <span class="s-links" data-flip="links">{m[L].nav.map((n) => <span>{n}</span>)}</span>
+              <span class="s-cta" data-flip="cta">{m[L].cta}</span>
+            </div>
+            <div class="s-hero">
+              <div data-flip="copy">
+                <h4>{m[L].title}</h4>
+                <p>{m[L].sub}</p>
+                <span class="s-cta">{m[L].cta}</span>
+              </div>
+              <div class="s-img" data-flip="img"></div>
+            </div>
+            <div class="s-cards">{m[L].cards.map((x, j) => <div data-flip={`card${j}`}><span>{x}</span></div>)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">{c.services.eyebrow}</span>
+      <h2 class="h2" data-split set:html={fmt(c.services.title)} />
+    </div>
+    <div class="rows">
+      {c.services.items.map((s, i) => (
+        <a class="row" href={href(s.key, lang)} data-fade>
+          <span class="n">{pad2(i + 1)}</span>
+          <h3 data-skew>{s.title}</h3>
+          <p class="muted">{s.text}</p>
+          <span class="go"><Arrow size={18} /></span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS: pinned -->
+<section class="section dark" data-process>
+  <Warp />
+  <div class="wrap proc">
+    <div class="proc-side">
+      <span class="eyebrow">{c.process.eyebrow}</span>
+      <h2 class="h2" data-split set:html={fmt(c.process.title)} />
+      <div class="proc-big" data-proc-num aria-hidden="true">01</div>
+      <div><a class="link-arrow" href={href('process', lang)}>{c.process.link} <Arrow /></a></div>
+    </div>
+    <ol class="proc-list">
+      {c.process.steps.map((s, i) => (
+        <li class="proc-step">
+          <span class="n">{pad2(i + 1)}</span>
+          <div><h3>{s.title}</h3><p>{s.text}</p></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<!-- HOSTING -->
+<section class="section">
+  <div class="wrap zero">
+    <div class="zero-fig" aria-hidden="true"><sup>$</sup><b data-count="0" data-from="9">{c.hosting.figure}</b></div>
+    <div>
+      <span class="eyebrow">{c.hosting.eyebrow}</span>
+      <p class="zero-unit" style="margin-top:18px">{c.hosting.unit}</p>
+      <h2 class="h2" data-split set:html={fmt(c.hosting.title)} />
+      <p class="lead" style="margin-top:24px" data-fade>{c.hosting.text}</p>
+      <div class="chips" data-fade>{c.hosting.points.map((p) => <span class="chip">{p}</span>)}</div>
+      <div style="margin-top:28px" data-fade><a class="link-arrow" href={href('hosting-launch', lang)}>{t.readMore} <Arrow /></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- OWNERSHIP -->
+<section class="section dark">
+  <Warp />
+  <div class="wrap">
+    <div class="sec-head split" style="margin-bottom:0">
+      <div style="display:grid;gap:22px">
+        <span class="eyebrow">{c.ownership.eyebrow}</span>
+        <h2 class="display" data-split set:html={fmt(c.ownership.title)} />
+      </div>
+      <p class="lead" data-fade>{c.ownership.text}</p>
+    </div>
+  </div>
+  <div class="marquee" aria-label={c.ownership.accounts.join(', ')}>
+    <div class="marquee-track">
+      {[...c.ownership.accounts, ...c.ownership.accounts].map((a, i) => <span class="chip" aria-hidden={i >= c.ownership.accounts.length ? 'true' : undefined}>{a}</span>)}
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">{c.why.eyebrow}</span>
+      <h2 class="h2" data-split set:html={fmt(c.why.title)} />
+    </div>
+    <div class="grid-4">
+      {c.why.items.map((w, i) => (
+        <div data-fade><span class="n">{pad2(i + 1)}</span><h3 class="h3">{w.title}</h3><p>{w.text}</p></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- FAQ teaser -->
+<section class="section white">
+  <div class="wrap faq-wrap">
+    <div class="sec-head" style="align-content:start">
+      <span class="eyebrow">{t.nav.faq}</span>
+      <h2 class="h2" data-split>{t.faqTitle}</h2>
+      <div><a class="link-arrow" href={href('faq', lang)}>{t.allFaq} <Arrow /></a></div>
+    </div>
+    <FaqList items={c.faq} openFirst />
+  </div>
+</section>
+
+<CtaBand lang={lang} />
+
+<script>
+  import { gsap } from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  gsap.registerPlugin(Flip);
+  const reduced = document.documentElement.classList.contains('no-motion');
+
+  /* ---- Hero WebGL ring ---- */
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-gl]');
+  if (canvas && !reduced) {
+    const start = async () => {
+      const { initHeroGL } = await import('../../scripts/hero-gl');
+      const gl = await initHeroGL({
+        canvas,
+        labels: JSON.parse(canvas.dataset.labels || '[]'),
+        lang: document.documentElement.lang === 'ar' ? 'ar' : 'en',
+        getVelocity: () => (window as any).__motion?.velocity ?? 0,
+      });
+      if (!gl) { canvas.remove(); return; }
+      gl.start();
+    };
+    if (document.querySelector('[data-loader]:not([hidden])')) document.addEventListener('loader:out', start, { once: true });
+    else start();
+  } else canvas?.remove();
+
+  /* ---- Bilingual demo ---- */
+  const demo = document.querySelector('[data-demo]');
+  if (demo) {
+    const browser = demo.querySelector<HTMLElement>('[data-browser]')!;
+    const url = demo.querySelector('[data-url]')!;
+    const sites = Array.from(demo.querySelectorAll<HTMLElement>('[data-site]'));
+    demo.querySelectorAll<HTMLElement>('[data-flip]').forEach((el) => (el.dataset.flipId = el.dataset.flip));
+    const moveThumb = (seg: HTMLElement) => {
+      const on = seg.querySelector<HTMLElement>('button[aria-pressed="true"]')!;
+      const th = seg.querySelector<HTMLElement>('.thumb')!;
+      th.style.left = `${on.offsetLeft}px`;
+      th.style.width = `${on.offsetWidth}px`;
+    };
+    demo.querySelectorAll<HTMLElement>('[data-seg]').forEach((seg) => {
+      moveThumb(seg);
+      new ResizeObserver(() => moveThumb(seg)).observe(seg);
+      seg.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest('button');
+        if (!b || b.getAttribute('aria-pressed') === 'true') return;
+        seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        moveThumb(seg);
+        const v = b.dataset.v!;
+        if (seg.dataset.seg === 'device') {
+          const st = reduced ? null : Flip.getState(browser.querySelectorAll('[data-site]:not([hidden]) [data-flip]'));
+          browser.dataset.device = v;
+          if (st) Flip.from(st, { duration: 0.8, ease: 'expo.inOut', nested: true });
+        } else {
+          const from = sites.find((s) => !s.hidden)!;
+          const to = sites.find((s) => s.dataset.site === v)!;
+          url.textContent = `yourcompany.com${v === 'ar' ? '/ar' : ''}`;
+          if (reduced) { from.hidden = true; to.hidden = false; return; }
+          // Morph: each element flies from its mirrored partner's position (matched by data-flip-id).
+          const st = Flip.getState(from.querySelectorAll('[data-flip]'));
+          from.hidden = true; to.hidden = false;
+          Flip.from(st, { targets: to.querySelectorAll('[data-flip]'), duration: 0.9, ease: 'expo.inOut', stagger: 0.03, absolute: false, fade: true });
+        }
+      });
+    });
+  }
+</script>

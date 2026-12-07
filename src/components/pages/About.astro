@@ -1,0 +1,38 @@
+---
+import { href, type Lang } from '../../config/site';
+import C from '../../content';
+import { UI } from '../../i18n/ui';
+import { pad2 } from '../../lib/text';
+import PageHero from '../PageHero.astro';
+import CtaBand from '../CtaBand.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const a = C[lang].about;
+const t = UI[lang];
+---
+<PageHero eyebrow={a.eyebrow} title={a.title} intro={a.intro} crumbs={[{ label: t.home, href: href('home', lang) }, { label: a.eyebrow }]} />
+
+<section class="section tight white">
+  <div class="wrap" style="display:grid;gap:clamp(48px,6vw,88px)">
+    {a.sections.map((s) => (
+      <div class="faq-wrap">
+        <h2 class="h3" style="font-size:clamp(1.5rem,2.6vw,2.2rem)" data-split>{s.h}</h2>
+        <div style="display:grid;gap:14px">{s.p.map((p) => <p class="lead" style="max-width:60ch;color:#2b3a4f" data-fade>{p}</p>)}</div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="h2" data-split>{a.principlesTitle}</h2></div>
+    <div class="grid-4">
+      {a.principles.map((w, i) => (
+        <div data-fade><span class="n">{pad2(i + 1)}</span><h3 class="h3">{w.title}</h3><p>{w.text}</p></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<CtaBand lang={lang} />

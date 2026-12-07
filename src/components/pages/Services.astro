@@ -1,0 +1,46 @@
+---
+import { href, type Lang } from '../../config/site';
+import C from '../../content';
+import { UI } from '../../i18n/ui';
+import { pad2 } from '../../lib/text';
+import PageHero from '../PageHero.astro';
+import CtaBand from '../CtaBand.astro';
+import Arrow from '../Arrow.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = C[lang].services;
+const t = UI[lang];
+---
+<PageHero eyebrow={s.eyebrow} title={s.title} intro={s.intro} crumbs={[{ label: t.home, href: href('home', lang) }, { label: t.services }]} />
+
+<section class="section tight">
+  <div class="wrap cards-2">
+    {s.cards.map((cd, i) => (
+      <a class="svc-card" href={href(cd.key, lang)} data-fade>
+        <span class="n">{pad2(i + 1)}</span>
+        <h2>{cd.title}</h2>
+        <p>{cd.text}</p>
+        <ul>{cd.points.map((p) => <li>{p}</li>)}</ul>
+        <span class="link-arrow" style="justify-self:start;margin-top:8px">{t.readMore} <Arrow /></span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<section class="section white">
+  <div class="wrap faq-wrap">
+    <div class="sec-head" style="align-content:start">
+      <h2 class="h2" data-split>{s.listTitle}</h2>
+    </div>
+    <div style="display:grid;gap:40px">
+      <ul class="checks">{s.list.map((li) => <li data-fade>{li}</li>)}</ul>
+      <div style="display:grid;gap:14px" data-fade>
+        <h3 class="h3">{s.notTitle.replace(/[()]/g, '')}</h3>
+        <ul class="not-list">{s.not.map((n) => <li>{n}</li>)}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<CtaBand lang={lang} />

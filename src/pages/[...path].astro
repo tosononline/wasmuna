@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { LANGS, ROUTES, SERVICE_KEYS, href, type Lang, type RouteKey, type ServiceKey } from '../config/site';
+import C from '../content';
+import { UI } from '../i18n/ui';
+import * as S from '../lib/schema';
+import Home from '../components/pages/Home.astro';
+import Services from '../components/pages/Services.astro';
+import Service from '../components/pages/Service.astro';
+import Process from '../components/pages/Process.astro';
+import About from '../components/pages/About.astro';
+import Faq from '../components/pages/Faq.astro';
+import Contact from '../components/pages/Contact.astro';
+import Privacy from '../components/pages/Privacy.astro';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) =>
+    (Object.keys(ROUTES) as RouteKey[]).map((key) => {
+      const p = href(key, lang);
+      return { params: { path: p === '/' ? undefined : p.slice(1) }, props: { lang, key } };
+    }),
+  );
+}
+
+const { lang, key } = Astro.props as { lang: Lang; key: RouteKey };
+const c = C[lang];
+const t = UI[lang];
+const isService = (SERVICE_KEYS as readonly string[]).includes(key);
+
+const metaByKey: Record<string, { title: string; description: string }> = {
+  home: c.home.meta, services: c.services.meta, process: c.process.meta, about: c.about.meta,
+  faq: c.faq.meta, contact: c.contact.meta, privacy: c.privacy.meta,
+};
+const meta = isService ? c.service[key as ServiceKey].meta : metaByKey[key];
+
+const home = { name: t.home, url: href('home', lang) };
+const crumbs = (...rest: { name: string; url: string }[]) => S.breadcrumbs([home, ...rest]);
+let jsonld: object[] = [];
+if (key === 'home') {
+  jsonld = [S.organization(lang, c.home.meta.description), S.website(lang)];
+} else if (isService) {
+  const s = c.service[key as ServiceKey];
+  jsonld = [
+    S.service(lang, key, s.nav, s.meta.description),
+    S.faqPage(s.faq),
+    crumbs({ name: t.services, url: href('services', lang) }, { name: s.nav, url: href(key, lang) }),
+  ];
+} else if (key === 'faq') {
+  jsonld = [S.faqPage(c.faq.groups.flatMap((g) => g.items)), crumbs({ name: c.faq.eyebrow, url: href('faq', lang) })];
+} else {
+  const names: Record<string, string> = {
+    services: t.services, process: c.process.eyebrow, about: c.about.eyebrow, contact: c.contact.eyebrow, privacy: c.privacy.title,
+  };
+  jsonld = [crumbs({ name: names[key], url: href(key, lang) })];
+}
+---
+<Base lang={lang} routeKey={key} title={meta.title} description={meta.description} jsonld={jsonld} loader={key === 'home'}>
+  {key === 'home' && <Home lang={lang} />}
+  {key === 'services' && <Services lang={lang} />}
+  {isService && <Service lang={lang} k={key as ServiceKey} />}
+  {key === 'process' && <Process lang={lang} />}
+  {key === 'about' && <About lang={lang} />}
+  {key === 'faq' && <Faq lang={lang} />}
+  {key === 'contact' && <Contact lang={lang} />}
+  {key === 'privacy' && <Privacy lang={lang} />}
+</Base>

@@ -1,0 +1,20 @@
+---
+import { fmt } from '../lib/text';
+interface Props { eyebrow: string; title: string; intro?: string; crumbs?: { label: string; href?: string }[] }
+const { eyebrow, title, intro, crumbs = [] } = Astro.props;
+---
+<section class="page-hero">
+  <div class="wrap">
+    {crumbs.length > 0 && (
+      <nav aria-label="Breadcrumb" data-fade>
+        <ol class="crumbs">
+          {crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}
+        </ol>
+      </nav>
+    )}
+    <span class="eyebrow" data-fade>{eyebrow}</span>
+    <h1 class="h1" data-split data-now set:html={fmt(title)} />
+    {intro && <p class="lead" data-fade data-delay="0.2">{intro}</p>}
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,54 @@
+---
+import { href, type Lang, type RouteKey } from '../config/site';
+import { UI } from '../i18n/ui';
+import Arrow from './Arrow.astro';
+
+interface Props { lang: Lang; routeKey: RouteKey | '404' }
+const { lang, routeKey } = Astro.props;
+const t = UI[lang];
+const other: Lang = lang === 'en' ? 'ar' : 'en';
+const otherHref = routeKey === '404' ? href('home', other) : href(routeKey, other);
+const links: { key: RouteKey; label: string }[] = [
+  { key: 'services', label: t.nav.services },
+  { key: 'process', label: t.nav.process },
+  { key: 'about', label: t.nav.about },
+  { key: 'faq', label: t.nav.faq },
+];
+const isCurrent = (k: RouteKey) =>
+  routeKey === k || (k === 'services' && ['website-design', 'seo-google-setup', 'hosting-launch', 'website-maintenance'].includes(routeKey));
+const logo = lang === 'ar' ? '/brand/logo-ar.svg' : '/brand/logo-en.svg';
+const logoDark = lang === 'ar' ? '/brand/logo-ar-dark.svg' : '/brand/logo-en-dark.svg';
+const name = lang === 'ar' ? 'وسمُنا' : 'Wasmuna';
+---
+<header class="header" data-header>
+  <div class="wrap">
+    <a class="logo" href={href('home', lang)} aria-label={name}>
+      <img src={logo} alt={name} width="200" height="34" />
+    </a>
+    <nav aria-label={lang === 'ar' ? 'الرئيسية' : 'Main'}>
+      <ul>
+        {links.map((l) => (
+          <li><a href={href(l.key, lang)} aria-current={isCurrent(l.key) ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="lang-switch" href={otherHref} hreflang={other} lang={other} data-lang-switch={other} aria-label={t.switchLabel}>{t.switchTo}</a>
+    <a class="btn sm" href={href('contact', lang)} data-magnetic>{t.cta}<span class="arr"><Arrow size={12} /></span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-open><i></i>{t.menu}</button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" data-menu aria-hidden="true">
+  <div class="top">
+    <img src={logoDark} alt="" width="200" height="34" />
+    <button class="close" type="button" data-menu-close>{t.close}</button>
+  </div>
+  <ul>
+    <li><a href={href('home', lang)}>{t.home}</a></li>
+    {links.map((l) => <li><a href={href(l.key, lang)}>{l.label}</a></li>)}
+    <li><a href={href('contact', lang)}>{t.cta}</a></li>
+  </ul>
+  <div class="bottom">
+    <a class="lang-switch" style="color:inherit" href={otherHref} hreflang={other} lang={other} data-lang-switch={other}>{t.switchTo}</a>
+    <a class="btn cyan sm" href={href('contact', lang)}>{t.cta}<span class="arr"><Arrow size={12} /></span></a>
+  </div>
+</div>

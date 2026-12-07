@@ -1,0 +1,19 @@
+---
+import { href, SITE, type Lang } from '../config/site';
+import { UI } from '../i18n/ui';
+import { fmt } from '../lib/text';
+import Arrow from './Arrow.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = UI[lang].ctaBand;
+---
+<section class="cta-band">
+  <div class="wrap inner">
+    <h2 class="display" data-split set:html={fmt(t.title.join(' '))} />
+    <p data-fade>{t.text}</p>
+    <div class="actions" data-fade>
+      <a class="btn" href={href('contact', lang)} data-magnetic>{UI[lang].cta}<span class="arr"><Arrow size={12} /></span></a>
+      <a class="btn ghost" href={`mailto:${SITE.email}`}>{t.secondary}: <span dir="ltr">{SITE.email}</span></a>
+    </div>
+  </div>
+</section>
