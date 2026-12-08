@@ -30,6 +30,7 @@ const en = {
     text: 'Tell us about your company. We reply with a clear scope, timeline and quote.',
     secondary: 'Email us',
   },
+  open: { hint: 'Keep scrolling to request a quote', opening: 'Opening the quote form' },
   notFound: {
     title: 'This page took a (detour).',
     text: 'The page you are looking for does not exist or has moved.',
@@ -69,6 +70,7 @@ const ar: UI = {
     text: 'حدّثنا عن شركتك، ونرسل لك نطاق العمل والمدة وعرض السعر بوضوح.',
     secondary: 'راسلنا',
   },
+  open: { hint: 'تابع التمرير لطلب عرض سعر', opening: 'جارٍ فتح نموذج عرض السعر' },
   notFound: {
     title: 'هذه الصفحة أخذت (منعطفًا).',
     text: 'الصفحة التي تبحث عنها غير موجودة أو تم نقلها.',

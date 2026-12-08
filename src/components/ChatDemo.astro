@@ -1,0 +1,118 @@
+---
+import type { Lang } from '../config/site';
+import C from '../content';
+import { fmt } from '../lib/text';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const h = C[lang].home;
+const c = h.chat;
+const m = h.demo.mock[lang];
+---
+<section class="section chat" data-chat>
+  <div class="wrap">
+    <div class="sec-head split">
+      <div style="display:grid;gap:22px">
+        <span class="eyebrow">{c.eyebrow}</span>
+        <h2 class="h2" data-split data-chars="in" set:html={fmt(c.title)} />
+      </div>
+      <p class="lead" data-fade>{c.text}</p>
+    </div>
+    <div class="chat-stage" aria-hidden="true">
+      <div class="chat-panel">
+        <div class="chat-chips">{c.channels.map((ch, i) => <span class="chip bob" style={`--d:${i * 0.4}s`}>{ch}</span>)}</div>
+        <div class="cp-head"><b>W</b><span>{c.cursor}</span><i></i></div>
+        <div class="cp-msgs">
+          {c.messages.map((msg, i) => <div class={`msg ${msg.from}`} data-msg={i}>{msg.text}</div>)}
+        </div>
+        <div class="cp-input"><span class="typed" data-typed></span><i class="caret"></i><span class="ph" data-ph>{c.input}</span><span class="send"></span></div>
+      </div>
+      <div class="browser chat-site" data-site-wrap>
+        <div class="bar"><i></i><i></i><i></i><span>yourcompany.com{lang === 'ar' ? '/ar' : ''}</span></div>
+        <div class="site" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+          <div class="s-nav">
+            <span class="s-brand"><b></b>{m.brand}</span>
+            <span class="s-links">{m.nav.slice(0, 3).map((n) => <span>{n}</span>)}<span class="new" data-newnav>{c.newNav}</span></span>
+            <span class="s-phone" dir="ltr" data-phone data-new={c.phoneNew}>{c.phoneOld}</span>
+          </div>
+          <div class="s-hero">
+            <div><h4>{m.title}</h4><p>{m.sub}</p><span class="s-cta">{m.cta}</span></div>
+            <div class="s-img"></div>
+          </div>
+          <div class="s-cards four">
+            {m.cards.map((x) => <div><span>{x}</span></div>)}
+            <div class="new" data-newcard><span>{c.newCard}</span></div>
+          </div>
+        </div>
+        <div class="toast" data-toast="0">{c.toasts[0]}</div>
+        <div class="toast" data-toast="1">{c.toasts[1]}</div>
+        <div class="agent" data-agent><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 1.5l13 6.2-5.6 1.6L7 15z" fill="#0A1F3A" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg><span>{c.cursor}</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const sec = document.querySelector<HTMLElement>('[data-chat]');
+  const reduced = document.documentElement.classList.contains('no-motion');
+  if (sec) {
+    const msgs = Array.from(sec.querySelectorAll<HTMLElement>('[data-msg]'));
+    const typed = sec.querySelector<HTMLElement>('[data-typed]')!;
+    const ph = sec.querySelector<HTMLElement>('[data-ph]')!;
+    const site = sec.querySelector<HTMLElement>('[data-site-wrap]')!;
+    const agent = sec.querySelector<HTMLElement>('[data-agent]')!;
+    const newNav = sec.querySelector<HTMLElement>('[data-newnav]')!;
+    const newCard = sec.querySelector<HTMLElement>('[data-newcard]')!;
+    const phone = sec.querySelector<HTMLElement>('[data-phone]')!;
+    const toasts = Array.from(sec.querySelectorAll<HTMLElement>('[data-toast]'));
+    const oldPhone = phone.textContent || '';
+    if (reduced) {
+      sec.classList.add('chat-final');
+      phone.textContent = phone.dataset.new || oldPhone;
+    } else {
+      const texts = msgs.map((m) => m.textContent || '');
+      const rel = (el: HTMLElement) => {
+        const a = el.getBoundingClientRect(), b = site.getBoundingClientRect();
+        return { x: a.left - b.left + a.width * 0.5, y: a.top - b.top + a.height * 0.6 };
+      };
+      const typeIn = (i: number) => {
+        const o = { n: 0 };
+        return gsap.to(o, {
+          n: texts[i].length, duration: 1, ease: 'none',
+          onUpdate: () => { const s = texts[i].slice(0, Math.round(o.n)); typed.textContent = s; ph.style.display = s ? 'none' : ''; },
+        });
+      };
+      const clear = () => gsap.to({}, { duration: 0.01, onComplete: () => { typed.textContent = ''; ph.style.display = ''; }, onReverseComplete: () => { typed.textContent = texts[0]; } });
+      gsap.set(msgs, { autoAlpha: 0, y: 14 });
+      gsap.set([newNav, newCard], { autoAlpha: 0, scale: 0.6 });
+      gsap.set(toasts, { autoAlpha: 0, y: 16 });
+      gsap.set(agent, { autoAlpha: 0, x: () => site.clientWidth * 0.8, y: () => site.clientHeight * 0.9 });
+      const tl = gsap.timeline({
+        defaults: { ease: 'power2.out' },
+        scrollTrigger: { trigger: sec, start: 'top top', end: '+=280%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
+      });
+      tl.add(typeIn(0))
+        .to(msgs[0], { autoAlpha: 1, y: 0, duration: 0.25 }).add(clear(), '<')
+        .to(agent, { autoAlpha: 1, duration: 0.15 })
+        .to(agent, { x: () => rel(newNav).x, y: () => rel(newNav).y, duration: 0.6, ease: 'power3.inOut' }, '<')
+        .to(newNav, { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' })
+        .to(agent, { x: () => rel(newCard).x, y: () => rel(newCard).y, duration: 0.5, ease: 'power3.inOut' })
+        .to(newCard, { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' })
+        .to(toasts[0], { autoAlpha: 1, y: 0, duration: 0.25 })
+        .to(msgs[1], { autoAlpha: 1, y: 0, duration: 0.25 })
+        .to(toasts[0], { autoAlpha: 0, y: -10, duration: 0.2 }, '+=0.3')
+        .add(typeIn(2))
+        .to(msgs[2], { autoAlpha: 1, y: 0, duration: 0.25 })
+        .add(gsap.to({}, { duration: 0.01, onComplete: () => { typed.textContent = ''; ph.style.display = ''; } }), '<')
+        .to(agent, { x: () => rel(phone).x, y: () => rel(phone).y, duration: 0.6, ease: 'power3.inOut' })
+        .to(phone, { color: '#00C1D2', duration: 0.1, onComplete: () => { phone.textContent = phone.dataset.new || oldPhone; }, onReverseComplete: () => { phone.textContent = oldPhone; } })
+        .to(phone, { color: '#0A1F3A', duration: 0.4, delay: 0.2 })
+        .to(toasts[1], { autoAlpha: 1, y: 0, duration: 0.25 }, '<')
+        .to(msgs[3], { autoAlpha: 1, y: 0, duration: 0.25 })
+        .to(agent, { autoAlpha: 0, duration: 0.3 }, '+=0.4')
+        .to({}, { duration: 0.6 });
+    }
+  }
+</script>

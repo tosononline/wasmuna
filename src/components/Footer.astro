@@ -3,8 +3,8 @@ import { href, SITE, SERVICE_KEYS, type Lang } from '../config/site';
 import { UI } from '../i18n/ui';
 import C from '../content';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; openZone?: boolean }
+const { lang, openZone = false } = Astro.props;
 const t = UI[lang];
 const c = C[lang];
 const year = new Date().getFullYear();
@@ -44,6 +44,7 @@ const logo = lang === 'ar' ? '/brand/logo-ar-dark.svg' : '/brand/logo-en-dark.sv
     <div class="giant" aria-hidden="true">wasm<em>una</em></div>
     <div class="base">
       <span>© {year} {SITE.name[lang]}. {t.footer.rights}</span>
+      {openZone && <span class="open-hint">{t.open.hint} ↓</span>}
       <span style="display:flex;gap:20px">
         <a href={href('privacy', lang)}>{t.footer.privacy}</a>
         <a href="#top" data-to-top>{t.footer.top} ↑</a>
@@ -51,3 +52,21 @@ const logo = lang === 'ar' ? '/brand/logo-ar-dark.svg' : '/brand/logo-en-dark.sv
     </div>
   </div>
 </footer>
+{openZone && (
+  <>
+    <div class="open-zone" data-open-zone data-href={href('contact', lang)} aria-hidden="true"></div>
+    <div class="open-layer" data-open-layer aria-hidden="true">
+      <div class="open-preview" data-open-preview>
+        <div class="op-card">
+          <span class="eyebrow">{t.cta}</span>
+          <div class="op-title">{t.cta}</div>
+          <div class="op-grid">
+            <i></i><i></i><i></i><i></i><i class="wide"></i><i class="wide tall"></i>
+          </div>
+          <span class="op-btn">{t.cta}</span>
+        </div>
+      </div>
+      <div class="open-pill"><span data-open-label data-hint={t.open.hint} data-opening={t.open.opening}>{t.open.hint}</span><span class="open-bar"><i data-open-bar></i></span></div>
+    </div>
+  </>
+)}

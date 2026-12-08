@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { parenMarquee, roll, ruler, scrollToOpen } from './fx';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -124,7 +125,11 @@ function init() {
     toc();
     counters();
     magnetic();
+    ruler();
+    scrollToOpen(() => motion.lenis?.stop());
     html.classList.add('motion-ready');
+    // Pins are created by several scripts at different times: order them by page position before measuring.
+    ScrollTrigger.sort();
     ScrollTrigger.refresh();
     document.dispatchEvent(new CustomEvent('motion:ready'));
   };
@@ -139,13 +144,14 @@ function init() {
 /* ---------------- Loader ---------------- */
 function playLoader(loader: HTMLElement, done: () => void) {
   motion.lenis?.stop();
-  const count = $('[data-loader-count]', loader)!;
+  const count = roll($('[data-loader-count]', loader)!);
+  count.set(0);
   const bar = $('[data-loader-bar]', loader)!;
   const mark = $$('path', loader);
   const o = { v: 0 };
   const tl = gsap.timeline();
   tl.from(mark, { yPercent: 60, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'expo.out' }, 0)
-    .to(o, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => { count.textContent = String(Math.round(o.v)); } }, 0)
+    .to(o, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => count.set(Math.round(o.v)) }, 0)
     .to(bar, { scaleX: 1, duration: 1.1, ease: 'power2.inOut' }, 0)
     .add(() => { done(); document.dispatchEvent(new CustomEvent('loader:out')); })
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' })
@@ -158,16 +164,51 @@ function playLoader(loader: HTMLElement, done: () => void) {
 }
 
 /* ---------------- Text + block reveals ---------------- */
+// data-split           lines slide up from a mask
+// data-chars="out"     + letters fade out left→right as the element leaves (words in Arabic: letters must stay joined)
+// data-chars="in"      letters appear one by one with blur, scrubbed by scroll
+// data-chars="random"  same as "in" but letters appear in random order
 function reveals() {
+  const ar = html.lang === 'ar';
   $$('[data-split]').forEach((el) => {
-    const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
-      onSplit: (self) => gsap.from(self.lines, {
-        yPercent: 110, duration: 1.15, stagger: 0.09, ease: 'expo.out', delay: Number(el.dataset.delay || 0),
-        scrollTrigger: el.hasAttribute('data-now') ? undefined : { trigger: el, start: 'top 88%', once: true },
-      }),
+    const mode = el.dataset.chars || '';
+    const type = mode ? (ar ? 'lines,words' : 'lines,words,chars') : 'lines';
+    let triggers: ScrollTrigger[] = [];
+    SplitText.create(el, {
+      type, mask: 'lines', linesClass: 'split-line', wordsClass: 'sw', charsClass: 'sc', autoSplit: true,
+      ignore: el.querySelectorAll('.paren'),
+      onSplit: (self) => {
+        triggers.forEach((t) => t.kill());
+        triggers = [];
+        if (el.hasAttribute('data-pmq')) requestAnimationFrame(() => parenMarquee(el));
+        const units: Element[] = [...(ar ? self.words : self.chars), ...el.querySelectorAll('.paren')];
+        const scrubEl = el.closest<HTMLElement>('[data-scrub-root]') || el;
+        if (mode === 'in' || mode === 'random') {
+          const order = mode === 'random' ? gsap.utils.shuffle([...units]) : units;
+          const tw = gsap.fromTo(order, { opacity: 0, filter: 'blur(10px)' }, {
+            opacity: 1, filter: 'blur(0px)', stagger: 0.04, ease: 'none',
+            scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 45%', scrub: 0.5 },
+          });
+          triggers.push(tw.scrollTrigger!);
+        } else {
+          const tw = gsap.from(self.lines, {
+            yPercent: 110, duration: 1.15, stagger: 0.09, ease: 'expo.out', delay: Number(el.dataset.delay || 0),
+            scrollTrigger: el.hasAttribute('data-now') ? undefined : { trigger: el, start: 'top 88%', once: true },
+          });
+          if (tw.scrollTrigger) triggers.push(tw.scrollTrigger);
+        }
+        if (mode === 'out') {
+          const out = gsap.fromTo(units, { opacity: 1 }, {
+            opacity: 0, stagger: 0.03, ease: 'none', immediateRender: false,
+            scrollTrigger: el.hasAttribute('data-now')
+              ? { trigger: scrubEl, start: 'top top', end: '45% top', scrub: 0.4 }
+              : { trigger: el, start: 'top 15%', end: 'top -15%', scrub: 0.4 },
+          });
+          triggers.push(out.scrollTrigger!);
+        }
+      },
     });
     gsap.set(el, { opacity: 1 });
-    void split;
   });
   ScrollTrigger.batch('[data-fade]', {
     start: 'top 92%',
@@ -219,14 +260,16 @@ function hscroll() {
 function process() {
   $$('[data-process]').forEach((sec) => {
     const steps = $$('.proc-step', sec);
-    const big = $('[data-proc-num]', sec);
+    const bigEl = $('[data-proc-num]', sec);
+    const big = bigEl ? roll(bigEl, 2) : null;
+    big?.set(1);
     steps.forEach((s, i) => {
       ScrollTrigger.create({
         trigger: s, start: 'top 60%', end: 'bottom 60%',
         onToggle: (st) => {
           if (st.isActive) {
             steps.forEach((x) => x.classList.toggle('on', x === s));
-            if (big) gsap.fromTo(big, { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'expo.out', onStart: () => { big.textContent = String(i + 1).padStart(2, '0'); } });
+            big?.set(i + 1);
           }
         },
       });
@@ -272,18 +315,14 @@ function toc() {
   });
 }
 
-/* ---------------- Counters ---------------- */
+/* ---------------- Counters (rolling digits) ---------------- */
 function counters() {
   $$('[data-count]').forEach((el) => {
     const to = Number(el.dataset.count);
     const from = Number(el.dataset.from ?? 0);
-    const o = { v: from };
-    el.textContent = String(from);
-    gsap.to(o, {
-      v: to, duration: 1.8, ease: 'expo.out',
-      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-      onUpdate: () => { el.textContent = String(Math.round(o.v)); },
-    });
+    const r = roll(el, String(Math.max(to, from)).length);
+    r.set(from);
+    ScrollTrigger.create({ trigger: el, start: 'top 80%', once: true, onEnter: () => setTimeout(() => r.set(to), 150) });
   });
 }
 

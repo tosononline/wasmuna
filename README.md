@@ -25,7 +25,11 @@ For `npm run preview`, copy `.dev.vars.example` to `.dev.vars` (never commit it)
 | Page templates | `src/components/pages/*` (routed by `src/pages/[...path].astro`) |
 | Styles / design tokens | `src/styles/global.css` |
 | Motion (Lenis, GSAP, reveals, pinning, warp) | `src/scripts/motion.ts` |
-| WebGL hero ring | `src/scripts/hero-gl.ts` + `src/scripts/card-art.ts` |
+| Story WebGL (hero ring → services formations) | `src/scripts/story-gl.ts` (+ `card-art.ts` textures) |
+| Distortion section (Off/Flare/Prism/Bend) | `src/components/DistortSection.astro` + `src/scripts/distort-gl.ts` |
+| 3D phone section | `src/components/DevicesSection.astro` + `src/scripts/phone-gl.ts` |
+| Chat demo (typewriter + cursor) | `src/components/ChatDemo.astro` |
+| Paren marquee, rolling digits, ruler, scroll-to-open | `src/scripts/fx.ts` |
 | Quote form validation (shared browser + Worker) | `src/scripts/form-rules.ts` |
 | Quote API (Turnstile + Resend) | `worker/index.ts` |
 | Security headers | `public/_headers` |
@@ -73,4 +77,6 @@ or a `public/` file that changed during the build.
 
 - `prefers-reduced-motion` turns off smooth scroll, the loader, WebGL and all reveals.
 - Content is visible without JavaScript (initial hidden states apply only under `html.js`).
-- The WebGL bundle (~130 KB gzip) loads only on the home page, after the loader, and pauses when off-screen.
+- WebGL code loads only on the home page: the story scene after the loader, the distortion and phone scenes when their section gets close. Each pauses when off-screen.
+- Pinned sections are created by several scripts; `ScrollTrigger.sort()` + `refresh()` in `motion.ts` orders them by page position. Keep that call if you add pins.
+- Heading effects: `data-split` (lines), `data-chars="out" | "in" | "random"`, `data-pmq` (marquee inside the parentheses).

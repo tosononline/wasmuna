@@ -153,3 +153,17 @@ Decided:
 - Quote form: all approved fields; validation shared by browser and Worker; Turnstile; Resend with reply-to = visitor; attachment ≤ 7 MB; fallback recipient if `QUOTE_TO` is missing. Email timestamp time zone: `TIME_ZONE` var (Asia/Riyadh, internal only, never shown on the site).
 - FAQ cost answer states no price (no prices rule). Timeline answer (owner-confirmed): a typical company website takes about one month; actual time depends on client response speed and requested changes.
 - Not verified in the build sandbox (network blocked): live Turnstile and Resend calls. Verified with mocks; verify for real in Phase 5/6 from the workers.dev URL.
+
+## 12. Phase 3 round 1: premotio effects added (owner request)
+
+Added to the code (all with reduced-motion and no-JS fallbacks):
+- Story WebGL scene: one set of bilingual website cards morphs with scroll: ring (hero, mouse repel + drag) → cloud (statement) → carousel / concentric rings / tilted wall / field (one per service in a pinned services picker) → fan stack → gone.
+- Marquee inside the parentheses (hero H1 and closing CTA only); the word stays once in the HTML.
+- Hero title letters fade out left→right on scroll (words in Arabic, to keep letters joined); headings with letters appearing one by one with blur; one heading in random letter order.
+- Rolling digits: loader counter, process step number, the $0 hosting figure.
+- Edge scroll ruler (desktop, fine pointer only).
+- "Not a template. (Yours.)" pinned WebGL section: framed collage zooms to full screen; Off / Flare / Prism / Bend distortion shaders, auto-cycling with scroll and clickable, live Amount %.
+- "On every (screen)." pinned section: procedural 3D phone (Three.js, no model file) turns in, screen wipes from one language to the other.
+- "Changes? (Just ask.)" pinned chat demo: typed client requests, replies, mock site updating (new "Solar" page, phone number), labelled "Wasmuna" cursor and toasts, bobbing channel chips. Illustrative only (fictional 555 numbers).
+- Keep scrolling past the footer to open the quote form (needs a real user scroll; not on /contact; off for reduced motion).
+- Home "Services" rows replaced by the services picker.

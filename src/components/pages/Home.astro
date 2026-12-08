@@ -8,6 +8,9 @@ import CtaBand from '../CtaBand.astro';
 import FaqList from '../FaqList.astro';
 import Warp from '../Warp.astro';
 import IncludedArt from '../IncludedArt.astro';
+import DistortSection from '../DistortSection.astro';
+import DevicesSection from '../DevicesSection.astro';
+import ChatDemo from '../ChatDemo.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -15,35 +18,57 @@ const c = C[lang].home;
 const t = UI[lang];
 const m = c.demo.mock;
 ---
-<!-- HERO -->
-<section class="hero" data-hero>
-  <div class="fallback" aria-hidden="true"></div>
-  <canvas class="gl" data-hero-gl aria-hidden="true" data-labels={JSON.stringify(c.hero.cards)}></canvas>
-  <div class="wrap">
-    <span class="eyebrow" data-fade>{c.hero.eyebrow}</span>
-    <h1 class="display" data-split data-now set:html={fmt(c.hero.title)} />
-    <p class="lead" data-fade>{c.hero.sub}</p>
-    <div class="actions" data-fade>
-      <a class="btn" href={href('contact', lang)} data-magnetic>{c.hero.primary}<span class="arr"><Arrow size={12} /></span></a>
-      <a class="btn ghost" href="#included">{c.hero.secondary}</a>
-    </div>
-    <p class="note" data-fade>{c.hero.note}</p>
-  </div>
-</section>
+<!-- STORY: one WebGL scene behind hero → statement → services picker -->
+<div class="story" data-story>
+  <canvas class="story-gl" data-story-gl aria-hidden="true" data-labels={JSON.stringify(c.hero.cards)}></canvas>
 
-<!-- STATEMENT -->
-<section class="section statement">
-  <div class="wrap">
-    <p data-words set:html={fmt(c.statement)} />
-  </div>
-</section>
+  <section class="hero" data-hero data-scrub-root>
+    <div class="fallback" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow" data-fade>{c.hero.eyebrow}</span>
+      <h1 class="display" data-split data-now data-chars="out" data-pmq set:html={fmt(c.hero.title)} />
+      <p class="lead" data-fade>{c.hero.sub}</p>
+      <div class="actions" data-fade>
+        <a class="btn" href={href('contact', lang)} data-magnetic>{c.hero.primary}<span class="arr"><Arrow size={12} /></span></a>
+        <a class="btn ghost" href="#included">{c.hero.secondary}</a>
+      </div>
+      <p class="note" data-fade>{c.hero.note}</p>
+    </div>
+  </section>
+
+  <section class="section statement story-sec">
+    <div class="wrap">
+      <p data-words set:html={fmt(c.statement)} />
+    </div>
+  </section>
+
+  <section class="picker story-sec" data-picker>
+    <div class="wrap picker-in">
+      <div class="picker-side">
+        <span class="eyebrow">{c.services.eyebrow}</span>
+        <h2 class="picker-title" data-split data-chars="in" set:html={fmt(c.services.title)} />
+        <ol class="picker-list">
+          {c.services.items.map((s, i) => (
+            <li class={i === 0 ? 'on' : ''} data-i={i}>
+              <a href={href(s.key, lang)}>
+                <span class="parr" aria-hidden="true"><Arrow size={28} /></span>
+                <span class="nm">{s.title}</span>
+              </a>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+</div>
 
 <!-- INCLUDED: horizontal gallery -->
 <section class="hs section tight" id="included" data-hscroll>
   <div class="wrap hs-head">
     <div class="sec-head" style="margin:0">
       <span class="eyebrow">{c.included.eyebrow}</span>
-      <h2 class="h2" data-split set:html={fmt(c.included.title)} />
+      <h2 class="h2" data-split data-chars="random" set:html={fmt(c.included.title)} />
     </div>
     <div class="hs-progress" aria-hidden="true"><i data-hscroll-bar></i></div>
   </div>
@@ -59,13 +84,15 @@ const m = c.demo.mock;
   </div>
 </section>
 
+<DistortSection lang={lang} />
+
 <!-- DEMO: bilingual mirror -->
 <section class="section white" data-demo>
   <div class="wrap">
     <div class="sec-head split">
       <div style="display:grid;gap:22px">
         <span class="eyebrow">{c.demo.eyebrow}</span>
-        <h2 class="h2" data-split set:html={fmt(c.demo.title)} />
+        <h2 class="h2" data-split data-chars="in" set:html={fmt(c.demo.title)} />
       </div>
       <p class="lead" data-fade>{c.demo.text}</p>
     </div>
@@ -112,25 +139,7 @@ const m = c.demo.mock;
   </div>
 </section>
 
-<!-- SERVICES -->
-<section class="section">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">{c.services.eyebrow}</span>
-      <h2 class="h2" data-split set:html={fmt(c.services.title)} />
-    </div>
-    <div class="rows">
-      {c.services.items.map((s, i) => (
-        <a class="row" href={href(s.key, lang)} data-fade>
-          <span class="n">{pad2(i + 1)}</span>
-          <h3 data-skew>{s.title}</h3>
-          <p class="muted">{s.text}</p>
-          <span class="go"><Arrow size={18} /></span>
-        </a>
-      ))}
-    </div>
-  </div>
-</section>
+<DevicesSection lang={lang} />
 
 <!-- PROCESS: pinned -->
 <section class="section dark" data-process>
@@ -153,6 +162,8 @@ const m = c.demo.mock;
   </div>
 </section>
 
+<ChatDemo lang={lang} />
+
 <!-- HOSTING -->
 <section class="section">
   <div class="wrap zero">
@@ -160,7 +171,7 @@ const m = c.demo.mock;
     <div>
       <span class="eyebrow">{c.hosting.eyebrow}</span>
       <p class="zero-unit" style="margin-top:18px">{c.hosting.unit}</p>
-      <h2 class="h2" data-split set:html={fmt(c.hosting.title)} />
+      <h2 class="h2" data-split data-chars="in" set:html={fmt(c.hosting.title)} />
       <p class="lead" style="margin-top:24px" data-fade>{c.hosting.text}</p>
       <div class="chips" data-fade>{c.hosting.points.map((p) => <span class="chip">{p}</span>)}</div>
       <div style="margin-top:28px" data-fade><a class="link-arrow" href={href('hosting-launch', lang)}>{t.readMore} <Arrow /></a></div>
@@ -192,7 +203,7 @@ const m = c.demo.mock;
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">{c.why.eyebrow}</span>
-      <h2 class="h2" data-split set:html={fmt(c.why.title)} />
+      <h2 class="h2" data-split data-chars="in" set:html={fmt(c.why.title)} />
     </div>
     <div class="grid-4">
       {c.why.items.map((w, i) => (
@@ -218,27 +229,57 @@ const m = c.demo.mock;
 
 <script>
   import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { Flip } from 'gsap/Flip';
-  gsap.registerPlugin(Flip);
-  const reduced = document.documentElement.classList.contains('no-motion');
+  gsap.registerPlugin(ScrollTrigger, Flip);
+  const html = document.documentElement;
+  const reduced = html.classList.contains('no-motion');
 
-  /* ---- Hero WebGL ring ---- */
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-gl]');
-  if (canvas && !reduced) {
+  /* ---- Story scene ---- */
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-story-gl]');
+  const picker = document.querySelector<HTMLElement>('[data-picker]');
+  const items = picker ? Array.from(picker.querySelectorAll<HTMLElement>('.picker-list li')) : [];
+  if (canvas && picker && !reduced) {
+    html.classList.add('has-story');
+    const hero = document.querySelector('[data-hero]')!;
+    const stHero = ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top' });
+    const stMid = ScrollTrigger.create({ trigger: picker, start: 'top bottom', end: 'top top' });
+    const stPick = ScrollTrigger.create({ trigger: picker, start: 'top top', end: '+=320%', pin: true, anticipatePin: 1 });
+    const stExit = ScrollTrigger.create({ trigger: '#included', start: 'top bottom', end: 'top 25%' });
+    // Picker: hold on each formation, then morph to the next.
+    const stair = (p: number) => {
+      const k = Math.min(3.999, p * 4), i = Math.floor(k), f = k - i;
+      if (i >= 3) return 3;
+      return i + Math.min(1, Math.max(0, (f - 0.55) / 0.45));
+    };
+    const getT = () => stHero.progress + stMid.progress + stair(stPick.progress) + stExit.progress * 2;
+    let active = 0;
+    const setActive = (i: number) => {
+      if (i === active) return;
+      active = i;
+      items.forEach((li, j) => li.classList.toggle('on', j === i));
+    };
+    gsap.ticker.add(() => {
+      const t = getT();
+      if (t >= 1.9 && t <= 5.6) setActive(Math.max(0, Math.min(3, Math.round(t - 2))));
+    });
     const start = async () => {
-      const { initHeroGL } = await import('../../scripts/hero-gl');
-      const gl = await initHeroGL({
+      const { initStoryGL } = await import('../../scripts/story-gl');
+      const gl = await initStoryGL({
         canvas,
         labels: JSON.parse(canvas.dataset.labels || '[]'),
-        lang: document.documentElement.lang === 'ar' ? 'ar' : 'en',
+        lang: html.lang === 'ar' ? 'ar' : 'en',
         getVelocity: () => (window as any).__motion?.velocity ?? 0,
+        getT,
       });
-      if (!gl) { canvas.remove(); return; }
+      if (!gl) { canvas.remove(); html.classList.remove('has-story'); return; }
       gl.start();
     };
     if (document.querySelector('[data-loader]:not([hidden])')) document.addEventListener('loader:out', start, { once: true });
     else start();
-  } else canvas?.remove();
+  } else {
+    canvas?.remove();
+  }
 
   /* ---- Bilingual demo ---- */
   const demo = document.querySelector('[data-demo]');
@@ -271,7 +312,6 @@ const m = c.demo.mock;
           const to = sites.find((s) => s.dataset.site === v)!;
           url.textContent = `yourcompany.com${v === 'ar' ? '/ar' : ''}`;
           if (reduced) { from.hidden = true; to.hidden = false; return; }
-          // Morph: each element flies from its mirrored partner's position (matched by data-flip-id).
           const st = Flip.getState(from.querySelectorAll('[data-flip]'));
           from.hidden = true; to.hidden = false;
           Flip.from(st, { targets: to.querySelectorAll('[data-flip]'), duration: 0.9, ease: 'expo.inOut', stagger: 0.03, absolute: false, fade: true });

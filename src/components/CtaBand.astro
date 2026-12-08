@@ -9,7 +9,7 @@ const t = UI[lang].ctaBand;
 ---
 <section class="cta-band">
   <div class="wrap inner">
-    <h2 class="display" data-split set:html={fmt(t.title.join(' '))} />
+    <h2 class="display" data-split data-pmq set:html={fmt(t.title.join(' '))} />
     <p data-fade>{t.text}</p>
     <div class="actions" data-fade>
       <a class="btn" href={href('contact', lang)} data-magnetic>{UI[lang].cta}<span class="arr"><Arrow size={12} /></span></a>

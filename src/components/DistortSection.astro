@@ -1,0 +1,108 @@
+---
+import type { Lang } from '../config/site';
+import C from '../content';
+import { fmt } from '../lib/text';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = C[lang].home.distort;
+const labels = C[lang].home.hero.cards;
+---
+<section class="distort" data-distort data-labels={JSON.stringify(labels)}>
+  <canvas class="distort-gl" data-distort-gl aria-hidden="true"></canvas>
+  <div class="wrap distort-ui">
+    <div class="distort-copy" data-distort-copy>
+      <span class="eyebrow">{d.eyebrow}</span>
+      <h2 class="h2" set:html={fmt(d.title)} />
+      <p class="lead">{d.text}</p>
+    </div>
+    <div class="distort-ctl" data-distort-ctl>
+      <div class="seg dark-seg" role="group" aria-label={d.label}>
+        <span class="thumb" aria-hidden="true"></span>
+        {d.modes.map((m, i) => <button type="button" data-mode={i} aria-pressed={i === 0 ? 'true' : 'false'}>{m}</button>)}
+      </div>
+      <div class="amount"><span>{d.amount}</span><b data-amount>0%</b></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const sec = document.querySelector<HTMLElement>('[data-distort]');
+  const reduced = document.documentElement.classList.contains('no-motion');
+  if (sec) {
+    const canvas = sec.querySelector<HTMLCanvasElement>('[data-distort-gl]')!;
+    const labels = JSON.parse(sec.dataset.labels || '[]');
+    const lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    const buttons = Array.from(sec.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+    const seg = sec.querySelector<HTMLElement>('.seg')!;
+    const thumb = seg.querySelector<HTMLElement>('.thumb')!;
+    const amountEl = sec.querySelector<HTMLElement>('[data-amount]')!;
+    const copy = sec.querySelector<HTMLElement>('[data-distort-copy]')!;
+    const ctl = sec.querySelector<HTMLElement>('[data-distort-ctl]')!;
+    const moveThumb = () => {
+      const on = buttons.find((b) => b.getAttribute('aria-pressed') === 'true')!;
+      thumb.style.left = `${on.offsetLeft}px`; thumb.style.width = `${on.offsetWidth}px`;
+    };
+
+    let u: ReturnType<typeof import('../scripts/distort-gl').initDistortGL> = null;
+    let mode = 0, mixTween: gsap.core.Tween | null = null, lastSeg = -1;
+    const setMode = (m: number) => {
+      if (m === mode) return;
+      if (u) {
+        const U = u;
+        U.uModeA.value = mode; U.uModeB.value = m; U.uMix.value = 0;
+        mixTween?.kill();
+        mixTween = gsap.to(U.uMix, { value: 1, duration: 0.7, ease: 'power2.inOut', onComplete: () => { U.uModeA.value = m; U.uMix.value = 0; } });
+      }
+      mode = m;
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === m)));
+      moveThumb();
+    };
+    if (reduced) {
+      (async () => {
+        const { drawCollage } = await import('../scripts/card-art');
+        await document.fonts.ready;
+        const img = drawCollage(lang, labels, 1600);
+        img.className = 'distort-static';
+        canvas.replaceWith(img);
+        ctl.remove();
+      })();
+    } else {
+      buttons.forEach((b) => b.addEventListener('click', () => setMode(Number(b.dataset.mode))));
+      moveThumb();
+      new ResizeObserver(moveThumb).observe(seg);
+      ScrollTrigger.create({
+        trigger: sec, start: 'top top', end: '+=260%', pin: true,
+        onUpdate: (st) => {
+          const p = st.progress;
+          const ui = gsap.utils.clamp(0, 1, (p - 0.12) / 0.06);
+          copy.style.opacity = String(ui); ctl.style.opacity = String(ui);
+          const edges = [0.18, 0.36, 0.56, 0.76];
+          let sIdx = 0; edges.forEach((e, i) => { if (p >= e) sIdx = i; });
+          if (sIdx !== lastSeg) { lastSeg = sIdx; setMode(sIdx); }
+          const a = edges[sIdx], b = edges[sIdx + 1] ?? 1;
+          const sub = gsap.utils.clamp(0, 1, (p - a) / (b - a));
+          const amt = 0.6 + sub * 1.5;
+          amountEl.textContent = `${Math.round(mode === 0 ? 0 : amt * 100)}%`;
+          if (u) {
+            u.uZoom.value = gsap.utils.clamp(0, 1, p / 0.16);
+            u.uVel.value = st.getVelocity() / 1000;
+            if (mode !== 0) u.uAmt.value = amt;
+          }
+        },
+      });
+      // Start WebGL when the section gets close.
+      ScrollTrigger.create({
+        trigger: sec, start: 'top 250%', once: true,
+        onEnter: async () => {
+          await Promise.all([document.fonts.load('700 40px "Inter Variable"'), document.fonts.load('700 40px "IBM Plex Sans Arabic"')]).catch(() => {});
+          const { initDistortGL } = await import('../scripts/distort-gl');
+          u = initDistortGL(canvas, lang, labels);
+          if (u) { u.uModeA.value = mode; u.uModeB.value = mode; }
+        },
+      });
+    }
+  }
+</script>
