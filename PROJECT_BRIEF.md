@@ -151,5 +151,5 @@ Decided:
 - 22 pages (11 EN + 11 AR) + bilingual 404. Build guard passes (titles, descriptions, canonicals, hreflang, one H1, JSON-LD, OG images, links).
 - Domain canonical: `https://www.wasmuna.com` (apex redirects to www in Phase 7).
 - Quote form: all approved fields; validation shared by browser and Worker; Turnstile; Resend with reply-to = visitor; attachment ≤ 7 MB; fallback recipient if `QUOTE_TO` is missing. Email timestamp time zone: `TIME_ZONE` var (Asia/Riyadh, internal only, never shown on the site).
-- FAQ answers on cost and timeline do not state prices or durations (no prices rule). Add a typical timeline range later if the owner wants one.
+- FAQ cost answer states no price (no prices rule). Timeline answer (owner-confirmed): a typical company website takes about one month; actual time depends on client response speed and requested changes.
 - Not verified in the build sandbox (network blocked): live Turnstile and Resend calls. Verified with mocks; verify for real in Phase 5/6 from the workers.dev URL.

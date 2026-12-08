@@ -480,7 +480,7 @@ const en: Content = {
         title: 'Cost and timeline',
         items: [
           { q: 'How much does a company website cost?', a: 'The cost depends on the number of pages and services, the languages, and how ready your content and photos are. We do not publish fixed packages because two companies rarely need the same site. Send a request and we reply with a clear, written quote.' },
-          { q: 'How long does it take to build a website?', a: 'It depends on the number of pages and how quickly content and reviews move. We give you a written timeline with the quote, and keep you updated at each step.' },
+          { q: 'How long does it take to build a website?', a: 'A typical company website takes about one month. The actual time depends on how quickly you reply to our questions and reviews, and on the changes you request. We confirm the timeline in writing with the quote.' },
           { q: 'Do you require payment in advance?', a: 'Payment terms are set out in the quote before any work starts.' },
         ],
       },
