@@ -24,13 +24,6 @@ export interface HomeContent {
   ownership: { eyebrow: string; title: string; text: string; accounts: string[] };
   why: { eyebrow: string; title: string; items: Item[] };
   faq: QA[];
-  distort: { eyebrow: string; title: string; text: string; label: string; amount: string; modes: [string, string, string, string] };
-  devices: { eyebrow: string; title: string; text: string; points: string[] };
-  chat: {
-    eyebrow: string; title: string; text: string; channels: string[]; input: string; cursor: string;
-    messages: { from: 'client' | 'us'; text: string }[];
-    toasts: [string, string]; newNav: string; newCard: string; phoneOld: string; phoneNew: string;
-  };
 }
 
 export interface ServiceContent {
