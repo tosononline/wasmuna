@@ -36,7 +36,7 @@ const en: Content = {
     },
     demo: {
       eyebrow: 'Two languages, one site',
-      title: 'Switch the language (watch it mirror)',
+      title: 'Try it yourself (watch it mirror)',
       text: 'Arabic is not English flipped by a plugin. Navigation, reading order and layout mirror correctly, on every screen size.',
       langLabel: 'Language',
       deviceLabel: 'Device',

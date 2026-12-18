@@ -98,7 +98,7 @@ Form fields (approved):
 | DNS | Move to Cloudflare (free) in Phase 5 (new domain: nothing to migrate) |
 | Email | **Cloudflare Email Routing (free)**: care@wasmuna.com (and optionally all addresses) → atft1992@gmail.com. Optional: Gmail "Send mail as" care@wasmuna.com through Resend SMTP so replies come from care@ |
 | Old domain axondt.com | Not used by this project (decide separately: let it expire, or redirect to wasmuna.com) |
-| Accounts | All on the owner's own email |
+| Accounts | All on **tosononline@gmail.com** (GitHub, Cloudflare, Resend, Google). 2FA on each |
 
 ## 7. Location rules
 
@@ -171,3 +171,19 @@ Decided:
 - `main` = production (Cloudflare Workers Builds will deploy every merge to `main` from Phase 5). From now on: change on a branch → PR → merge.
 - Verified: fresh clone = local (82 files, same HEAD), no secrets tracked (`.dev.vars`, `.env` ignored), clean `npm ci` + `npm run build` passes the build guard.
 - Repo-level branch protection is not available on private repos on the free GitHub plan; the branch → PR rule is a working convention.
+
+## 14. Phases 5–6: Cloudflare + email (done)
+
+- Cloudflare account created on tosononline@gmail.com.
+- Form leads: owner set `QUOTE_TO` = **care@wasmuna.com** (runtime var in Cloudflare), which Cloudflare Email Routing forwards to **atft1992@gmail.com**. Leads therefore depend on that routing rule staying active.
+- DNS verified (Dec 18): MX → Cloudflare Email Routing, root SPF, Resend DKIM + `send` subdomain, DMARC `p=none` (reports to atft1992@gmail.com).
+- Runtime vars/secrets live in Workers → Settings → Runtime variables and secrets (NOT the Build variables table). `keep_vars: true` keeps them across deploys.
+- Optional: Gmail "Send mail as" care@wasmuna.com via smtp.resend.com:465, user `resend`, password = a dedicated Resend API key.
+- Done: zone active (NS cesar/eleanor.ns.cloudflare.com), Turnstile widget (wasmuna.com + workers.dev), Worker `wasmuna-website` from GitHub (main = production), first deploy at https://wasmuna-website.tosononline.workers.dev, Resend domain verified, Email Routing care@ → atft1992@gmail.com. Form test + care@ test confirmed by owner (Dec 18).
+
+## 15. Phase 7: custom domain (done, Dec 18)
+
+- Worker custom domains: wasmuna.com + www.wasmuna.com. Two old Spaceship parking A records on the apex (54.149.79.189, 34.216.117.25) were deleted first.
+- Redirect Rule root → www (301, query kept) + Always Use HTTPS.
+- Verified in a browser: http://wasmuna.com/…?utm → https://www.wasmuna.com/…?utm (path + query kept); https://wasmuna.com → www; http://www → https; /about/ → /about; unknown URL → 404 "Page not found"; /api/quote GET → 405; robots.txt + sitemap-index.xml OK; 8/8 security headers.
+- Still to do in Phase 9: `workers_dev: false` + remove workers.dev from Turnstile hostnames.
