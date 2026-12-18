@@ -191,8 +191,11 @@ Decided:
 ## 16. Phase 8: analytics and search (skipped for now, Dec 18)
 - GA4, Search Console, Bing: postponed by the owner. `gaId` stays empty in `src/config/site.ts`, so no GA tag loads. Come back to it before any ads or SEO reporting.
 
-## 17. Phase 9: cleanup (in progress)
+## 17. Phase 9: cleanup (done, Dec 18)
 - `workers_dev: false` in `wrangler.jsonc` (site only on https://www.wasmuna.com).
 - Owner: remove `workers.dev` from the Turnstile widget hostnames after this deploy.
 - `sameAs` in `src/config/site.ts`: add the company's public profile links when they exist.
 - Dec 18 additions: home-page quote popup, form success-scroll fix, bracketed titles wrap only when too wide (`fitParens` in `motion.ts`).
+
+## 18. Phase 10: handover (done, Dec 18)
+- `deliverables/handover.md` (Arabic): accounts, where leads go, free-plan limits, changing recipients, edit workflow, what not to touch, troubleshooting.
