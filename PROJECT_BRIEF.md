@@ -187,3 +187,12 @@ Decided:
 - Redirect Rule root → www (301, query kept) + Always Use HTTPS.
 - Verified in a browser: http://wasmuna.com/…?utm → https://www.wasmuna.com/…?utm (path + query kept); https://wasmuna.com → www; http://www → https; /about/ → /about; unknown URL → 404 "Page not found"; /api/quote GET → 405; robots.txt + sitemap-index.xml OK; 8/8 security headers.
 - Still to do in Phase 9: `workers_dev: false` + remove workers.dev from Turnstile hostnames.
+
+## 16. Phase 8: analytics and search (skipped for now, Dec 18)
+- GA4, Search Console, Bing: postponed by the owner. `gaId` stays empty in `src/config/site.ts`, so no GA tag loads. Come back to it before any ads or SEO reporting.
+
+## 17. Phase 9: cleanup (in progress)
+- `workers_dev: false` in `wrangler.jsonc` (site only on https://www.wasmuna.com).
+- Owner: remove `workers.dev` from the Turnstile widget hostnames after this deploy.
+- `sameAs` in `src/config/site.ts`: add the company's public profile links when they exist.
+- Dec 18 additions: home-page quote popup, form success-scroll fix, bracketed titles wrap only when too wide (`fitParens` in `motion.ts`).
