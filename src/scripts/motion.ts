@@ -74,14 +74,10 @@ $('[data-to-top]')?.addEventListener('click', (e) => {
 
 /* ---------------- Header hide / show ---------------- */
 const header = $('[data-header]');
-let lastY = 0;
 function onScrollHeader(y: number) {
   if (!header) return;
+  // The header stays fixed on screen; it only gets a background once the page scrolls.
   header.classList.toggle('scrolled', y > 24);
-  const menuOpen = menu?.classList.contains('open');
-  if (!menuOpen) header.classList.toggle('hidden', y > 400 && y > lastY + 2);
-  if (y < lastY - 2) header.classList.remove('hidden');
-  lastY = y;
 }
 
 /* ---------------- Reduced motion: minimal path ---------------- */
@@ -199,7 +195,11 @@ function hscroll() {
         x: () => (rtl ? dist() : -dist()),
         ease: 'none',
         scrollTrigger: {
-          trigger: sec, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true,
+          // Pin when the section's bottom reaches the screen bottom (or centred if it is shorter than the screen),
+          // so the cards are never cut by the bottom edge.
+          trigger: sec,
+          start: () => (sec.offsetHeight > innerHeight ? 'bottom bottom' : 'center center'),
+          end: () => `+=${dist()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true,
           onUpdate: (st) => { if (bar) bar.style.transform = `scaleX(${st.progress})`; },
         },
       });

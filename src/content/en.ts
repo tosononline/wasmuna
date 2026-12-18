@@ -9,7 +9,7 @@ const en: Content = {
     },
     hero: {
       eyebrow: 'Company website design · Arabic & English',
-      title: 'Company websites, built in (two languages).',
+      title: 'Company websites built in (two languages)',
       sub: 'We design, build and launch bilingual websites for companies anywhere, then hand you every key. No monthly hosting fees.',
       primary: 'Request a quote',
       secondary: 'See what is included',
@@ -20,7 +20,7 @@ const en: Content = {
       'Most company websites are slow, English-only and rented. We build yours (fast), (bilingual) and (yours), from the first sketch to the last account handed over.',
     included: {
       eyebrow: 'What is included',
-      title: 'Everything a company website needs. (Nothing it does not.)',
+      title: 'Everything a company website needs (nothing it does not)',
       items: [
         { title: 'Arabic + English', text: 'Two complete languages, with a correct right-to-left layout for Arabic. Not a translation plugin.' },
         { title: 'Custom design', text: 'Built around your brand, colours and company profile. No recycled template.' },
@@ -36,7 +36,7 @@ const en: Content = {
     },
     demo: {
       eyebrow: 'Two languages, one site',
-      title: 'Switch the language. (Watch it mirror.)',
+      title: 'Switch the language (watch it mirror)',
       text: 'Arabic is not English flipped by a plugin. Navigation, reading order and layout mirror correctly, on every screen size.',
       langLabel: 'Language',
       deviceLabel: 'Device',
@@ -48,7 +48,7 @@ const en: Content = {
     },
     services: {
       eyebrow: 'Services',
-      title: 'One service, (done completely).',
+      title: 'One service (done completely)',
       items: [
         { key: 'website-design', title: 'Website design', text: 'Custom bilingual design and build, based on your brand and company profile.' },
         { key: 'seo-google-setup', title: 'SEO & Google setup', text: 'Keyword research, search-ready structure, Analytics, Search Console and Business Profile.' },
@@ -58,7 +58,7 @@ const en: Content = {
     },
     process: {
       eyebrow: 'Process',
-      title: 'From brief to (launch), in six clear steps.',
+      title: 'From brief to (launch) in six clear steps',
       steps: [
         { title: 'Brief', text: 'You send your company profile and goals. We confirm scope, pages and timeline.' },
         { title: 'Content', text: 'We write the copy in Arabic and English and map keywords to every page.' },
@@ -73,19 +73,19 @@ const en: Content = {
       eyebrow: 'Hosting',
       figure: '0',
       unit: '/ month hosting',
-      title: 'Fast hosting. (No monthly fees.)',
+      title: 'Fast hosting (no monthly fees)',
       text: 'Your site is served from a global network on a free plan that a typical company website stays well within. We explain the limits before launch, so there are no surprises.',
       points: ['Global network', 'HTTPS by default', 'Security headers', 'No server to maintain'],
     },
     ownership: {
       eyebrow: 'Ownership',
-      title: 'Everything in (your name).',
+      title: 'Everything in (your name)',
       text: 'We create every account on your company email, give you full control, and keep only the access you choose to give us.',
       accounts: ['Domain', 'Hosting', 'Code repository', 'Form email', 'Google Analytics', 'Search Console', 'Business Profile', 'DNS', 'Security keys'],
     },
     why: {
       eyebrow: 'Why Wasmuna',
-      title: 'Built properly, (handed over completely).',
+      title: 'Built properly (handed over completely)',
       items: [
         { title: 'Bilingual by design', text: 'Arabic and English are planned together from day one, so neither feels like an afterthought.' },
         { title: 'Built to be found', text: 'Clean structure, one page per service and keyword research in both languages.' },
@@ -108,7 +108,7 @@ const en: Content = {
         'Website design and development for companies: bilingual design, SEO and Google setup, hosting with no monthly fees, launch, handover and on-demand changes.',
     },
     eyebrow: 'Services',
-    title: 'Website design and development, (end to end).',
+    title: 'Website design and development (end to end)',
     intro:
       'Wasmuna offers one service today: company websites. That one service covers everything from the first sketch to the moment every account is in your name. Here is how it breaks down.',
     cards: [
@@ -143,7 +143,7 @@ const en: Content = {
       },
       nav: 'Website design',
       eyebrow: 'Website design',
-      title: 'Company website design, in (Arabic and English).',
+      title: 'Company website design in (Arabic and English)',
       intro:
         'Your website is often the first place a client checks before they call you. We design and build company websites that explain what you do clearly, in both Arabic and English, and turn visits into quote requests.',
       sections: [
@@ -200,7 +200,7 @@ const en: Content = {
       },
       nav: 'SEO & Google setup',
       eyebrow: 'SEO & Google setup',
-      title: 'A website built to be (found).',
+      title: 'A website built to be (found)',
       intro:
         'A beautiful website that nobody finds does not bring work. Every Wasmuna website is structured for search from the start, with keyword research in Arabic and English and Google’s tools connected before launch.',
       sections: [
@@ -277,7 +277,7 @@ const en: Content = {
       },
       nav: 'Hosting & launch',
       eyebrow: 'Hosting & launch',
-      title: 'Fast hosting. (No monthly fees.)',
+      title: 'Fast hosting (no monthly fees)',
       intro:
         'Many companies pay every month to host a website that changes a few times a year. We host your website on a global network on a free plan, launch it on your domain, and hand everything over in your name.',
       sections: [
@@ -346,7 +346,7 @@ const en: Content = {
       },
       nav: 'Maintenance',
       eyebrow: 'Maintenance',
-      title: 'Changes when you need them. (Not a monthly bill.)',
+      title: 'Changes when you need them (not a monthly bill)',
       intro:
         'After launch, most company websites need small changes a few times a year: a new service, a new photo, an updated phone number. We make them on demand, with no monthly maintenance contract.',
       sections: [
@@ -408,7 +408,7 @@ const en: Content = {
         'How Wasmuna builds a company website: brief, content in Arabic and English, design and build, review rounds, launch and a full handover in your name.',
     },
     eyebrow: 'Process',
-    title: 'Six steps from brief to (handover).',
+    title: 'Six steps from brief to (handover)',
     intro:
       'We work remotely with companies anywhere, so every step is written down, every review happens on a private link, and you always know what comes next.',
     youLabel: 'You',
@@ -434,7 +434,7 @@ const en: Content = {
         'Wasmuna is a remote-first website design company building bilingual Arabic and English company websites for clients worldwide, and handing them over fully.',
     },
     eyebrow: 'About',
-    title: 'We connect companies to the (web).',
+    title: 'We connect companies to the (web)',
     intro:
       'Wasmuna Digital Transformation is a remote-first studio. Today we focus on one thing: company websites, built properly in Arabic and English, and handed over completely.',
     sections: [
@@ -473,7 +473,7 @@ const en: Content = {
         'Answers about company website design with Wasmuna: cost, timelines, hosting with no monthly fees, ownership, Arabic and English content and maintenance.',
     },
     eyebrow: 'FAQ',
-    title: 'Questions, (answered).',
+    title: 'Questions (answered)',
     intro: 'Short answers to what companies ask us most. Something missing? Email us and we will add it.',
     groups: [
       {
@@ -519,7 +519,7 @@ const en: Content = {
         'Request a quote for your company website. Tell us about your company, the languages and pages you need, and we reply with a clear scope, timeline and price.',
     },
     eyebrow: 'Contact',
-    title: 'Request a (quote).',
+    title: 'Request a (quote)',
     intro: 'Tell us about your company and what you need. We reply by email with a clear scope, timeline and quote.',
     emailLabel: 'Prefer email?',
     asideTitle: 'What happens next',
@@ -537,7 +537,7 @@ const en: Content = {
       consent: 'I agree that Wasmuna may use these details to reply to my request, as described in the', consentLink: 'privacy policy',
       optional: 'optional', select: 'Select',
       submit: 'Send request', sending: 'Sending…',
-      success: 'Thank you. (Request received.)', successText: 'We will reply by email shortly. Please check your spam folder if you do not see our reply.',
+      success: 'Thank you (request received)', successText: 'We will reply by email shortly. Please check your spam folder if you do not see our reply.',
       error: 'Something went wrong and your request was not sent. Please try again, or email us directly.',
       errors: {
         required: 'This field is required.', email: 'Enter a valid email address.',

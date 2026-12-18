@@ -153,3 +153,14 @@ Decided:
 - Quote form: all approved fields; validation shared by browser and Worker; Turnstile; Resend with reply-to = visitor; attachment ≤ 7 MB; fallback recipient if `QUOTE_TO` is missing. Email timestamp time zone: `TIME_ZONE` var (Asia/Riyadh, internal only, never shown on the site).
 - FAQ cost answer states no price (no prices rule). Timeline answer (owner-confirmed): a typical company website takes about one month; actual time depends on client response speed and requested changes.
 - Not verified in the build sandbox (network blocked): live Turnstile and Resend calls. Verified with mocks; verify for real in Phase 5/6 from the workers.dev URL.
+
+## 12. Phase 3: review rounds
+
+- Round 1 (premotio effects) was reverted at the owner's request: too busy. The approved design is the original Phase 2 build.
+- Round 2 corrections (owner):
+  - Header stays fixed on screen while scrolling (no hide/show).
+  - Large titles with a word in parentheses have no comma or full stop (all pages, both languages, CTA band, 404, form success message).
+  - "What is included" horizontal gallery pins lower, so the cards are fully visible above the bottom edge.
+  - "Everything in (your name)" title is smaller; Arabic line masks have extra room so dots under letters (e.g. شيء) are not clipped.
+  - CTA band: the word in parentheses is white (it was cyan on cyan).
+  - Footer wordmark is sized to the content width so no letter is cut.

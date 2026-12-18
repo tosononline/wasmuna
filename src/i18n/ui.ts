@@ -26,12 +26,12 @@ const en = {
     top: 'Back to top',
   },
   ctaBand: {
-    title: ['Put your company online.', '(Properly.)'],
+    title: ['Put your company online', '(properly)'],
     text: 'Tell us about your company. We reply with a clear scope, timeline and quote.',
     secondary: 'Email us',
   },
   notFound: {
-    title: 'This page took a (detour).',
+    title: 'This page took a (detour)',
     text: 'The page you are looking for does not exist or has moved.',
     back: 'Back to home',
   },
@@ -65,12 +65,12 @@ const ar: UI = {
     top: 'العودة للأعلى',
   },
   ctaBand: {
-    title: ['ضع شركتك على الإنترنت.', '(كما يجب.)'],
+    title: ['ضع شركتك على الإنترنت', '(كما يجب)'],
     text: 'حدّثنا عن شركتك، ونرسل لك نطاق العمل والمدة وعرض السعر بوضوح.',
     secondary: 'راسلنا',
   },
   notFound: {
-    title: 'هذه الصفحة أخذت (منعطفًا).',
+    title: 'هذه الصفحة أخذت (منعطفًا)',
     text: 'الصفحة التي تبحث عنها غير موجودة أو تم نقلها.',
     back: 'العودة للرئيسية',
   },
