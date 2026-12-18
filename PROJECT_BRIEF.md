@@ -164,3 +164,10 @@ Decided:
   - "Everything in (your name)" title is smaller; Arabic line masks have extra room so dots under letters (e.g. شيء) are not clipped.
   - CTA band: the word in parentheses is white (it was cyan on cyan).
   - Footer wordmark is sized to the content width so no letter is cut.
+
+## 13. Phase 4: repo (done)
+
+- GitHub repo: https://github.com/tosononline/wasmuna (private, owner's account). Claude GitHub App has access to this repo only.
+- `main` = production (Cloudflare Workers Builds will deploy every merge to `main` from Phase 5). From now on: change on a branch → PR → merge.
+- Verified: fresh clone = local (82 files, same HEAD), no secrets tracked (`.dev.vars`, `.env` ignored), clean `npm ci` + `npm run build` passes the build guard.
+- Repo-level branch protection is not available on private repos on the free GitHub plan; the branch → PR rule is a working convention.
