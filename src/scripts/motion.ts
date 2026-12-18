@@ -13,6 +13,29 @@ const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document
 
 /* ---------------- Shared state ---------------- */
 export const motion = { velocity: 0, progress: 0, lenis: null as Lenis | null };
+
+/* Bracketed phrases stay on one line unless they are wider than their column. Then, before the heading is
+   split into animated lines, the .paren wrapper is removed so each word can sit on its own line. If that is
+   only needed after a resize (heading already split), .paren-fit on the heading lets the phrase wrap. */
+function fitParens() {
+  document.querySelectorAll<HTMLElement>('.paren').forEach((p) => {
+    const box = p.closest<HTMLElement>('[data-split]') ?? p.closest<HTMLElement>('h1, h2, h3, p, li');
+    if (!box || box.classList.contains('paren-fit')) return;
+    // A title can grow to fit an unbreakable phrase, so compare with the narrowest box up to the page column.
+    let avail = Infinity;
+    for (let a: HTMLElement | null = box; a && a !== document.body; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      avail = Math.min(avail, a.clientWidth - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd));
+      if (a.matches('.wrap, section, header, footer, dialog, [data-quote-panel]')) break;
+    }
+    if (p.getBoundingClientRect().width <= avail + 1) return;
+    box.classList.add('paren-fit');
+    if (!box.querySelector('.split-line')) p.replaceWith(...Array.from(p.childNodes));
+  });
+}
+fitParens();
+document.fonts.ready.then(fitParens);
+addEventListener('resize', fitParens);
 (window as any).__motion = motion;
 
 /* ---------------- Language memory ---------------- */
@@ -155,6 +178,7 @@ function playLoader(loader: HTMLElement, done: () => void) {
 
 /* ---------------- Text + block reveals ---------------- */
 function reveals() {
+  fitParens();
   $$('[data-split]').forEach((el) => {
     const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
       onSplit: (self) => gsap.from(self.lines, {

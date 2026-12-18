@@ -94,9 +94,10 @@ ul, ol { padding: 0; list-style: none; }
 .muted { color: var(--muted); }
 
 .paren { white-space: nowrap; }
-.paren em { font-style: normal; color: var(--cyan); }
-.paren .pb { color: currentColor; opacity: 0.28; font-weight: 300; }
-.dark .paren .pb { opacity: 0.4; }
+.paren-fit .paren { white-space: normal; }
+em.pe { font-style: normal; color: var(--cyan); }
+.pb { color: currentColor; opacity: 0.28; font-weight: 300; }
+.dark .pb { opacity: 0.4; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -394,8 +395,8 @@ main { position: relative; z-index: 2; background: var(--bg); }
 
 /* ---------- CTA band ---------- */
 .cta-band { background: var(--cyan); color: var(--on-cyan); padding-block: clamp(80px, 12vw, 180px); position: relative; overflow: hidden; }
-.cta-band .paren em { color: var(--white); }
-.cta-band .paren .pb { opacity: 0.4; }
+.cta-band em.pe { color: var(--white); }
+.cta-band .pb { opacity: 0.4; }
 .cta-band .inner { display: grid; gap: 32px; }
 .cta-band p { font-size: var(--fs-lead); max-width: 40ch; }
 .cta-band .actions { display: flex; flex-wrap: wrap; gap: 12px; }
