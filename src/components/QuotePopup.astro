@@ -1,0 +1,121 @@
+---
+// Home page only: the quote form opens in a popup when the visitor reaches the very bottom of the page,
+// and closes again when they scroll back up (unless they have started typing).
+import { href, type Lang } from '../config/site';
+import C from '../content';
+import { UI } from '../i18n/ui';
+import { fmt } from '../lib/text';
+import QuoteForm from './QuoteForm.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = C[lang].contact;
+const t = UI[lang];
+---
+<div class="qp" data-quote-popup aria-hidden="true" inert>
+  <div class="qp-backdrop" data-qp-close></div>
+  <div class="qp-panel" role="dialog" aria-modal="true" aria-labelledby="qp-title" tabindex="-1" data-quote-panel data-lenis-prevent>
+    <div class="qp-top">
+      <span class="eyebrow">{c.eyebrow}</span>
+      <button class="qp-close" type="button" data-qp-close aria-label={t.close}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <div class="qp-head">
+      <h2 class="h2" id="qp-title" set:html={fmt(c.title)} />
+      <p class="lead">{c.intro}</p>
+    </div>
+    <QuoteForm lang={lang} p="qp" page={`${href('home', lang)}#quote-popup`} />
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-quote-popup]');
+  if (root) {
+    // Move to <body> so the popup sits above the fixed header (main has its own stacking context).
+    document.body.appendChild(root);
+    const panel = root.querySelector<HTMLElement>('[data-quote-panel]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-quote-form]')!;
+    const lenis = () => (window as any).__motion?.lenis;
+    let open = false;
+    let dismissed = false; // closed with ✕ / Esc / backdrop, or the request was sent: don't reopen on this visit
+    let dirty = false; // the visitor typed something: scrolling up no longer closes the popup
+    let leftBottom = true; // must leave the bottom before the popup can open again
+    let lastFocus: HTMLElement | null = null;
+
+    const atBottom = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
+
+    function show() {
+      open = true;
+      lastFocus = document.activeElement as HTMLElement | null;
+      root!.inert = false;
+      root!.setAttribute('aria-hidden', 'false');
+      root!.classList.add('open');
+      document.documentElement.classList.add('qp-lock');
+      lenis()?.stop();
+      panel.scrollTop = 0;
+      panel.focus({ preventScroll: true });
+      const g = (window as any).gtag;
+      if (typeof g === 'function') g('event', 'quote_popup_open', { page_path: location.pathname, language: document.documentElement.lang });
+    }
+
+    function hide(how: 'scroll' | 'dismiss') {
+      if (!open) return;
+      open = false;
+      if (how === 'dismiss') dismissed = true;
+      root!.classList.remove('open');
+      root!.setAttribute('aria-hidden', 'true');
+      root!.inert = true;
+      document.documentElement.classList.remove('qp-lock');
+      const l = lenis();
+      l?.start();
+      // The upward scroll that closed the popup carries on, so the visitor stays on the home page, a little higher.
+      if (how === 'scroll') {
+        const y = Math.max(0, scrollY - innerHeight * 0.3);
+        if (l) l.scrollTo(y, { duration: 0.9 }); else window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+      leftBottom = false;
+      lastFocus?.focus?.({ preventScroll: true });
+    }
+
+    addEventListener('scroll', () => {
+      if (open) return;
+      if (!atBottom()) { leftBottom = true; return; }
+      if (leftBottom && !dismissed) show();
+    }, { passive: true });
+
+    // Scroll up while the popup is open → close it (only if nothing was typed, and not while scrolling inside the form).
+    const upInsidePanelScroll = (t: EventTarget | null) => t instanceof Node && panel.contains(t) && panel.scrollTop > 0;
+    addEventListener('wheel', (e) => {
+      if (!open || dirty || e.deltaY > -4 || upInsidePanelScroll(e.target)) return;
+      hide('scroll');
+    }, { passive: true });
+    let touchY = 0;
+    addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if (!open || dirty) return;
+      const dy = e.touches[0].clientY - touchY; // finger moving down = scrolling up
+      if (dy > 40 && !upInsidePanelScroll(e.target)) hide('scroll');
+    }, { passive: true });
+
+    root.querySelectorAll('[data-qp-close]').forEach((b) => b.addEventListener('click', () => hide('dismiss')));
+    addEventListener('keydown', (e) => {
+      if (!open) return;
+      if (e.key === 'Escape') { hide('dismiss'); return; }
+      const typing = (e.target as HTMLElement).closest('input, textarea, select');
+      if (!typing && !dirty && ['ArrowUp', 'PageUp', 'Home'].includes(e.key) && panel.scrollTop <= 0) hide('scroll');
+      // keep keyboard focus inside the dialog
+      if (e.key === 'Tab') {
+        const items = Array.from(panel.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter((x) => !x.hasAttribute('disabled') && x.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    form.addEventListener('input', () => { dirty = true; });
+    form.addEventListener('change', () => { dirty = true; });
+    form.addEventListener('quote:sent', () => { dirty = false; dismissed = true; });
+  }
+</script>

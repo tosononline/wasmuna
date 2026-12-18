@@ -8,6 +8,7 @@ import CtaBand from '../CtaBand.astro';
 import FaqList from '../FaqList.astro';
 import Warp from '../Warp.astro';
 import IncludedArt from '../IncludedArt.astro';
+import QuotePopup from '../QuotePopup.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -215,6 +216,8 @@ const m = c.demo.mock;
 </section>
 
 <CtaBand lang={lang} />
+
+<QuotePopup lang={lang} />
 
 <script>
   import { gsap } from 'gsap';
